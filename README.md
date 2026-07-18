@@ -47,12 +47,14 @@ the same analysis and the same eventual public archive.
 |---|---|---|---|
 | **Sound** | 1 Hz features (from 8192-pt FFTs at 0.1 s hops) | level (Leq/percentiles), octave & 96-band spectra, spectral centroid/flatness, per-second direction-of-arrival, diffuseness ψ | `ambiscape capture` on an ambisonic mic |
 | **Light** | 1 Hz | illuminance, and (with a spectral sensor) colour balance + a mains-flicker flag | I2C light sensor + `light/light_logger.py` |
+| **Vision** | 1 Hz | brightness & unevenness, colour balance & colourfulness, where the light is (brightness centroid), spatial evenness, motion — from a downscaled frame that is then discarded | `ambiscape.vision` + `visual/frame_features.py` |
 | **Day rollup** | 1/day | the full ambiscape descriptor set per day (a "scene") + non-identifying deposit | automatic at midnight |
 
-The two 1 Hz streams share a clock, so the room's **sound and light rhythms**
-line up sample-for-sample — the "sound-light" pairing the project is built
-around: the diurnal light curve beside the diurnal sound curve, a lamp
-switching on as an event in both.
+All three 1 Hz streams share a clock, so the room's **sound, light, and
+visual rhythms** line up sample-for-sample — the "sound-light" (audio-visual)
+pairing the project is built around: the diurnal light curve beside the
+diurnal sound curve, a lamp switching on as an event in brightness, in
+colour, and in the sound of its switch, all at the same second.
 
 ---
 
@@ -130,20 +132,24 @@ number. A quick plane-wave test from a known direction confirms the decode.
 
 ---
 
-## Adding vision (optional)
+## Vision
 
-The same "features, not recordings" logic extends to the visual field, and it
-is the natural next tier — a room's *look* has a diurnal rhythm too. The
-minimal version is already here: the light sensor. A richer version adds a
-camera and extracts visual features from periodic frames rather than storing
-video.
+The same "features, not recordings" logic extends to the visual field — a
+room's *look* has a diurnal rhythm too — and `visual/frame_features.py` logs
+it as a third 1 Hz stream. It grabs a small frame (160×120 by default) from a
+Raspberry Pi camera (picamera2) or any USB/fisheye camera (OpenCV), extracts a
+visual descriptor with `ambiscape.vision`, and **discards the frame**. What is
+kept per second: brightness and its unevenness, colour balance and
+colourfulness, the luma-weighted *brightness centroid* (where the light comes
+from — a visual direction-of-arrival), the spatial evenness of the light (the
+visual analogue of acoustic diffuseness), and frame-to-frame change as a
+motion proxy. The downscaled frame is far too small to be recognisable
+imagery, so the privacy stance matches the audio and light streams.
 
-- **A Raspberry Pi camera or a fisheye/panoramic USB camera** is the simplest
-  always-on option: grab one frame every few seconds and compute per-frame
-  features — mean brightness, colour histogram, a coarse spatial brightness
-  map (which part of the room is lit), and frame-to-frame change as a motion
-  proxy — then discard the frame. This mirrors the audio deposit: visual
-  *behaviour*, not imagery, so the privacy story holds.
+The installer sets this up automatically (`ambient-vision.service`); confirm
+your camera with `libcamera-hello -t 2000` (Pi camera) or by checking
+`/dev/video0` (USB). For richer spatial vision:
+
 - **A 360 camera** gives a spatial visual field to pair with the spatial
   audio — the auditory–visual coupling at the heart of the AMBIENT project.
   But consumer 360 cameras (GoPro, Insta360) are **not built for always-on
@@ -193,6 +199,7 @@ The rig writes, per day, under the data root:
 ```
 /data/room/2024-03-21/features/*.npz        # hourly audio features
 /data/room/2024-03-21/light/light.csv       # 1 Hz light
+/data/room/2024-03-21/vision/vision.csv     # 1 Hz visual features
 /data/room/2024-03-21/analysis/summary.json # the day, rolled up
 /data/room/2024-03-21/deposit/*.tsv         # non-identifying 1 Hz export
 ```
@@ -235,7 +242,8 @@ seasons.
 
 ```
 light/light_logger.py     the 1 Hz light logger (AS7341/TSL2591/BH1750)
-systemd/                  service units for the audio and light loggers
+visual/frame_features.py  the 1 Hz visual logger (picamera2 / OpenCV)
+systemd/                  service units for the audio, light and vision loggers
 setup/install.sh          one-shot Pi installer
 hardware.md               bill of materials, wiring, alternatives
 ```
