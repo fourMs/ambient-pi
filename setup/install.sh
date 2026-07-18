@@ -29,7 +29,7 @@ sudo chown -R "$USER_NAME":"$USER_NAME" "$ROOT" "$PREFIX"
 
 # 5. clone this repo alongside the venv (skip if running from it)
 if [ ! -d "$PREFIX/ambient-pi" ]; then
-    sudo -u "$USER_NAME" git clone https://github.com/USER/ambient-pi "$PREFIX/ambient-pi" || \
+    sudo -u "$USER_NAME" git clone https://github.com/fourMs/ambient-pi "$PREFIX/ambient-pi" || \
         echo "  (clone manually into $PREFIX/ambient-pi)"
 fi
 

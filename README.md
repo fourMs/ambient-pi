@@ -82,14 +82,14 @@ alternatives. In brief:
 ## Install
 
 ```bash
-git clone https://github.com/USER/ambient-pi
+git clone https://github.com/fourMs/ambient-pi
 ROOT=/data/room sudo -E bash ambient-pi/setup/install.sh
 ```
 
 The installer sets up a Python virtual environment with
-`ambiscape[capture]` and the light-sensor libraries, enables I2C and NTP,
-installs the two systemd services, and creates an unprivileged `ambient` user.
-Then:
+`ambiscape[capture]` and the light/camera libraries, enables I2C and NTP,
+installs the three systemd services, and creates an unprivileged `ambient`
+user. Then:
 
 ```bash
 # 1. find your audio interface
@@ -98,8 +98,8 @@ Then:
 sudoedit /etc/systemd/system/ambient-capture.service
 # 3. confirm the light sensor is on the bus (address shows up)
 i2cdetect -y 1
-# 4. start both loggers
-sudo systemctl enable --now ambient-capture ambient-light
+# 4. start the three loggers
+sudo systemctl enable --now ambient-capture ambient-light ambient-vision
 # 5. watch them
 journalctl -u ambient-capture -f
 ```
