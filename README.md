@@ -213,9 +213,20 @@ ambiscape longitudinal /data/room --key ndsi --key leq_dbfs
 #   trend per year, seasonal amplitude, peak month, + figures
 ```
 
-The light CSV lines up with the audio deposit at 1 Hz, so a plot of the two
-together shows the room's coupled sound-and-light day — and, over a year, its
-seasons.
+For a single day, `analysis/day_report.py` joins the three streams onto one
+time axis and draws the coupled day — sound, light and vision stacked, sharing
+a clock (needs `pandas` and `matplotlib`, analysis-side):
+
+```bash
+python3 analysis/day_report.py --root /data/room --date 2024-06-21
+#   writes 2024-06-21/analysis/day.png and day.csv
+```
+
+The result shows the room's day as one picture: the sound rising from a quiet
+night to a busy midday, the daylight curve with its warm dawn and cool noon,
+and the visual brightness tracking the light with motion peaking when the room
+is in use — the coupled sound-light-vision rhythm, and, over a year via
+`longitudinal`, its seasons.
 
 ---
 
@@ -243,6 +254,7 @@ seasons.
 ```
 light/light_logger.py     the 1 Hz light logger (AS7341/TSL2591/BH1750)
 visual/frame_features.py  the 1 Hz visual logger (picamera2 / OpenCV)
+analysis/day_report.py    join + plot a day's sound/light/vision (laptop-side)
 systemd/                  service units for the audio, light and vision loggers
 setup/install.sh          one-shot Pi installer
 hardware.md               bill of materials, wiring, alternatives
