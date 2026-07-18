@@ -1,0 +1,26 @@
+[Unit]
+Description=ambient-pi audio feature capture (ambiscape)
+After=sound.target network-online.target time-sync.target
+Wants=time-sync.target
+
+[Service]
+Type=simple
+User=ambient
+# Edit ROOT and DEVICE for your rig; find DEVICE with: ambiscape capture --list-devices
+Environment=ROOT=/data/room
+Environment=DEVICE=hw:1
+Environment=BLOCK=3600
+ExecStart=/opt/ambient/venv/bin/ambiscape capture ${ROOT} --device ${DEVICE} --block-seconds ${BLOCK}
+# Graceful stop: SIGTERM makes the daemon finish the block and roll up the day
+KillSignal=SIGTERM
+TimeoutStopSec=120
+Restart=always
+RestartSec=10
+# Resilience for year-long operation
+Nice=5
+IOSchedulingClass=idle
+# Let the app manage its own files; keep the SD card read-mostly if desired
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
